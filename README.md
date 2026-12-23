@@ -11,7 +11,9 @@ Koi AI nahi, koi paid key nahi. Jo words aap likhoge, unhi ko animate kiya jaata
 
 Kuch minute baad same run ke page par video ka link milega. Ya **Releases** mein `reel-...` wali entry kholo.
 
-Doosra tarika: **Issues** mein **New issue** banao. Title `reel:` se shuru karo, body mein har line ek scene. Video ka link issue par comment ho jaayega.
+Doosra tarika (sabse aasan): ye link kholo, **https://github.com/ardeals297-star/reel-maker/issues/new?template=reel.yml**. Prompt box mein scenes likho (`|` se alag), **Submit new issue** dabao. 2-3 minute baad usi issue par comment mein video ka link aayega.
+
+Issue form mein sirf prompt hai. Style, theme aur shape ke liye issue ke prompt ke sabse upar `style:`, `theme:`, `ratio:` ki line likh sakte ho (neeche example dekho). Blank issues band hain, isliye form wala hi tarika chalega.
 
 ## Prompt format
 
