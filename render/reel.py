@@ -35,7 +35,8 @@ WORD_GAP = 0.12    # stagger between words
 LINE_H = 1.18
 
 RATIOS = {"9:16": (1080, 1920), "1:1": (1080, 1080), "16:9": (1920, 1080)}
-STYLES = ("typography", "2d", "both-mixed")
+STYLES = ("typography", "2d", "both-mixed", "explainer")
+EXPLAINER_RE = re.compile(r"^\s*(hook|mistake|checklist|brand|views)\s*:", re.I)
 
 THEMES = {
     "dark-gold": dict(top=(16, 14, 22), bottom=(46, 34, 12), text=(250, 245, 235),
@@ -535,6 +536,7 @@ def load_job():
         job["title"] = title
         body = form_prompt_section((issue.get("body") or "").replace("\r", ""))
         scene_lines = []
+        explicit_style = False
         for raw in body.split("\n"):
             line = raw.strip()
             if not line or line == "_No response_":
@@ -543,17 +545,22 @@ def load_job():
             if m and not scene_lines:
                 key, val = m.group(1).lower(), m.group(2).strip().lower()
                 job[key] = val
+                explicit_style = explicit_style or key == "style"
                 continue
             line = re.sub(r"^([-*+]|\d+[.)])\s+", "", line)
             scene_lines.append(line)
         if not scene_lines:
             scene_lines = [title[5:].strip()]
         job["lines"] = scene_lines
+        job["explicit_style"] = explicit_style
     else:
         job["lines"] = [os.environ.get("REEL_PROMPT", "")]
         job["style"] = os.environ.get("REEL_STYLE", "typography").strip().lower()
         job["theme"] = os.environ.get("REEL_THEME", "dark-gold").strip().lower()
         job["ratio"] = os.environ.get("REEL_RATIO", "9:16").strip()
+        job["explicit_style"] = bool(os.environ.get("REEL_STYLE", "").strip())
+    if not job["explicit_style"] and any(EXPLAINER_RE.match(l) for l in "\n".join(job["lines"]).split("\n")):
+        job["style"] = "explainer"
     if job["style"] not in STYLES:
         print(f"style '{job['style']}' not known, using typography")
         job["style"] = "typography"
@@ -563,6 +570,11 @@ def load_job():
     if job["ratio"] not in RATIOS:
         print(f"ratio '{job['ratio']}' not known, using 9:16")
         job["ratio"] = "9:16"
+    if job["style"] == "explainer":
+        # explainer keeps the raw lines; its own parser splits hook, mistake, checklist and brand
+        job["ratio"] = "9:16"
+        job["texts"] = [l for l in job["lines"] if l.strip()]
+        return job
     texts = []
     for line in job["lines"]:
         for part in line.split("|"):
@@ -605,6 +617,10 @@ def main():
     if not job["texts"]:
         print("ERROR: no scene text found")
         return 2
+    if job["style"] == "explainer":
+        import explainer
+        print("explainer style is always 9:16 (1080x1920)")
+        return explainer.run(job["lines"], args.out, plan_only=args.plan_only)
     W, H = RATIOS[job["ratio"]]
     scenes, total = build_scenes(job)
     theme = THEMES[job["theme"]]
