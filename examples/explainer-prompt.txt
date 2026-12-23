@@ -1,0 +1,8 @@
+style: explainer
+hook: Why your reels are *not getting* views?
+views: 163 views
+mistake: A slow start | before: Hey guys, so... welcome back... | after: Stop making this mistake | note: Before the video even starts | fix: open with the payoff
+mistake: No rhythm | before: Same shot, 0:00 to 0:05 | after: Cut on beat + speed ramp | note: One static shot feels slow | fix: Zoom in. Speed ramp. Repeat.
+mistake: Weak captions | before: Small text, no contrast | after: Big bold captions | note: Hard to read on a phone | fix: Short lines, high contrast
+checklist: Hook first - Cut the greeting | Cut with rhythm - Change the shot, ramp the speed | Captions people can read - Big text, high contrast
+brand: NOOR EDITS | Edits that hold attention | + FOLLOW | Follow for more edit tips
