@@ -1,0 +1,12 @@
+name: Reel banao
+description: Scenes likho, GitHub video ka link comment mein de dega
+title: "reel: "
+body:
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Prompt
+      description: "Scenes, har scene `|` se alag"
+      placeholder: "Mehnat karo | Sabr rakho | Success tumhari hai"
+    validations:
+      required: true
