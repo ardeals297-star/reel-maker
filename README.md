@@ -42,7 +42,7 @@ Phool khilte hain
 
 ## Styles, themes, shapes
 
-- **style**: `typography` (kinetic text), `2d` (flat scenes + text), `both-mixed` (ek typography, ek 2d, baari baari).
+- **style**: `typography` (kinetic text), `2d` (flat scenes + text), `both-mixed` (ek typography, ek 2d, baari baari), `explainer` (dark-gold explainer: hook, mistakes, checklist, brand card; neeche dekho).
 - **theme**: `dark-gold`, `neon`, `pastel`, `mono`, `sunrise`.
 - **ratio**: `9:16` (reels/shorts, default), `1:1`, `16:9`.
 
@@ -50,9 +50,45 @@ Phool khilte hain
 
 Har scene lagbhag 2.5 se 3.5 second ka hota hai (words ke hisaab se). Maximum 12 scenes.
 
+## Explainer style (hook, mistake, checklist, brand)
+
+Ye style apne aap chalti hai jab prompt mein `hook:` ya `mistake:` wali line ho. Issue form mein bas paste karke **Submit new issue** dabao. Ye hamesha 9:16 (1080x1920) hota hai, lagbhag 30 second ka.
+
+Format (har line alag, keys chhoti-badi dono chalti hain, jo part na ho use chhod do):
+```
+style: explainer
+hook: Why your reels are *not getting* views?
+views: 163 views
+mistake: Title | before: ... | after: ... | note: ... | fix: ...
+mistake: Title | before: ... | after: ... | note: ... | fix: ...
+checklist: Ek - sub line | Doosra - sub line | Teesra - sub line
+brand: NAME | tagline | + FOLLOW | chhoti line
+```
+
+- `hook:` ke `*...*` wale words red honge. Agar stars na ho to aakhri 2 words red honge.
+- `mistake:` 5 tak. `before` ka text phone card mein dikhta hai, phir `after` ke saath switch hota hai. `note` card ke neeche (before ke waqt), `fix` card ke neeche (after ke baad).
+- `checklist:` ke har item mein ` - ` se title aur sub line alag hoti hai. 5 tak.
+- `brand:` ka pehla part naam hai (gold circle mein pehla akshar aata hai), dusra tagline, teesra button, chautha chhoti line.
+
+Poora example (ye hi is video ka content hai):
+```
+style: explainer
+hook: Why your reels are *not getting* views?
+views: 163 views
+mistake: A slow start | before: Hey guys, so... welcome back... | after: Stop making this mistake | note: Before the video even starts | fix: open with the payoff
+mistake: No rhythm | before: Same shot, 0:00 to 0:05 | after: Cut on beat + speed ramp | note: One static shot feels slow | fix: Zoom in. Speed ramp. Repeat.
+mistake: Weak captions | before: Small text, no contrast | after: Big bold captions | note: Hard to read on a phone | fix: Short lines, high contrast
+checklist: Hook first - Cut the greeting | Cut with rhythm - Change the shot, ramp the speed | Captions people can read - Big text, high contrast
+brand: NOOR EDITS | Edits that hold attention | + FOLLOW | Follow for more edit tips
+```
+
+Timeline: hook 4 s, har mistake 6.5 s, checklist 5 s, brand 4 s (thoda overlap hota hai). Fonts: Anton (titles), Noto Sans Bold (body), Noto Serif (brand), Noto Sans Devanagari (Hindi).
+
 ## Honest limits
 
 - Ye AI nahi hai. Ye aapke likhe words ko animate karta hai, kahani khud nahi banata.
+- Explainer style ek template jaisa hai: animation reference jaisa lagta hai, par har effect bilkul same nahi hota. Bokeh aur glow code se banaye jaate hain, photo nahi hai.
+- Explainer ki length prompt ke hisaab se badalti hai (mistake jitne zyada, utna lamba).
 - Repo public hai, isliye link wala koi bhi video dekh sakta hai.
 - GitHub Actions ki free limits hain. Bahut zyada runs par GitHub ki fair-use limit lag sakti hai.
 - Music ya awaaz nahi hai (video silent hai).
@@ -60,6 +96,7 @@ Har scene lagbhag 2.5 se 3.5 second ka hota hai (words ke hisaab se). Maximum 12
 ## Technical (for developers)
 
 - `render/reel.py`: Python + Pillow (raqm for Devanagari shaping) + ffmpeg (H.264, 30 fps, no audio track).
-- `fonts/`: Noto Sans Bold and Noto Sans Devanagari Bold (SIL Open Font License).
+- `fonts/`: Anton (titles), Noto Sans Bold and Noto Sans Devanagari Bold, Noto Serif (brand). All SIL Open Font License (licence files in `fonts/`).
+- `render/explainer.py`: explainer style renderer (called from `render/reel.py` when style is explainer).
 - `.github/workflows/reel.yml`: runs on ubuntu-latest, uploads the MP4 as a workflow artifact, publishes a GitHub Release `reel-<run number>`, and comments on issues.
 - Local run: `REEL_PROMPT="Mehnat karo | Sabr rakho" REEL_STYLE=typography REEL_THEME=dark-gold REEL_RATIO=9:16 python3 render/reel.py --out out/test.mp4`
