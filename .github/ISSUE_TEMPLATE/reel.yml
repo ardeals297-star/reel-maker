@@ -6,7 +6,13 @@ body:
     id: prompt
     attributes:
       label: Prompt
-      description: "Scenes, har scene `|` se alag"
+      description: |
+        Scenes, har scene `|` se alag.
+        Explainer video ke liye (hook / mistake / checklist / brand): line by line likho, jaise
+        style: explainer
+        hook: Why your reels are *not getting* views?
+        mistake: A slow start | before: ... | after: ... | fix: ...
+        Poora format README mein hai.
       placeholder: "Mehnat karo | Sabr rakho | Success tumhari hai"
     validations:
       required: true
