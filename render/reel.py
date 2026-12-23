@@ -501,6 +501,26 @@ def render_2d(sc, t, ctx):
 META_RE = re.compile(r"^(style|theme|ratio)\s*[:=]\s*(.+)$", re.I)
 
 
+def form_prompt_section(body):
+    """Issue forms send the answers under '### <Label>' headings.
+
+    If the body has a '### Prompt' heading, keep only the lines under it.
+    A plain (non-form) issue body is returned unchanged.
+    """
+    lines = body.split("\n")
+    if not any(l.strip().lower() == "### prompt" for l in lines):
+        return body
+    out, keep = [], False
+    for l in lines:
+        s = l.strip()
+        if s.startswith("### "):
+            keep = s.lower() == "### prompt"
+            continue
+        if keep:
+            out.append(l)
+    return "\n".join(out)
+
+
 def load_job():
     event = os.environ.get("GITHUB_EVENT_NAME", "")
     job = dict(style="typography", theme="dark-gold", ratio="9:16", lines=[], source="dispatch", title="")
@@ -513,11 +533,11 @@ def load_job():
             raise SystemExit("issue title does not start with reel:")
         job["source"] = "issue"
         job["title"] = title
-        body = (issue.get("body") or "").replace("\r", "")
+        body = form_prompt_section((issue.get("body") or "").replace("\r", ""))
         scene_lines = []
         for raw in body.split("\n"):
             line = raw.strip()
-            if not line:
+            if not line or line == "_No response_":
                 continue
             m = META_RE.match(line)
             if m and not scene_lines:
